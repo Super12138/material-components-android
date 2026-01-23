@@ -10,40 +10,17 @@ path: /catalog/switches/
 # Switch
 
 [Switches](https://m3.material.io/components/switch/overview) toggle the state
-of a single setting on or off. They are the preferred way to adjust settings on
-mobile devices.
-[Selection controls](https://m3.material.io/components/#selection) allow the
-user to select options.
+of a single setting on or off.
 
 ![White "Settings" menu with purple header and switches to turn on options, such
-as "Wi-fi" and "Bluetooth"](assets/switch/switch_hero.png)
+as "Wi-fi" and "Bluetooth"](assets/switch/switch-hero.png)
 
 **Note:** Images use various dynamic color schemes.
 
-A `Switch` represents a button with two states, on and off. Switches are most
-often used on mobile devices to enable and disable options in an options menu. A
-switch consists of a track and thumb; the thumb moves along the track to
-indicate its current state.
+Switches are best used to adjust settings and other standalone options. They
+make a binary selection, like on and off or true and false.
 
-Before you can use Material switches, you need to add a dependency on the
-Material components for Android library. For more information, go to the
-[Getting started](https://github.com/material-components/material-components-android/tree/master/docs/getting-started.md)
-page.
-
-Use switch to:
-
-*   Toggle a single item on or off, on mobile and tablet
-*   Immediately activate or deactivate something
-
-**Note:** The `MaterialSwitch` widget provides a complete implementation of
-Material Design's switch component. It extends from the support library's
-`SwitchCompat` widget, but not from the framework `Switch` widget. As such, it
-does not auto-inflate, unlike other selection controls, and must be explicitly
-specified in layouts.
-
-**Note:** For the old `SwitchMaterial` documentation, please refer to
-[Switch (deprecated)](#switch-deprecated) and
-[Theming switch (deprecated)](#theming-switch-deprecated).
+The effects of a switch should start immediately, without needing to save.
 
 ## Design & API documentation
 
@@ -52,7 +29,7 @@ specified in layouts.
 
 ## Anatomy
 
-![Switch anatomy diagram](assets/switch/switch_anatomy.png)
+![Switch anatomy diagram](assets/switch/switch-anatomy.png)
 
 1.  Track
 2.  Handle (formerly "thumb")
@@ -112,15 +89,13 @@ Switches can be on or off. Switches have enabled, hover, focused, and pressed
 states.
 
 ![Switch states in an array. Columns are enabled, disabled, hover, focused,
-pressed. Rows are on or off](assets/switch/switch_states.png)
+pressed. Rows are on or off](assets/switch/switch-states.png)
 
 ### Styles
 
-Element           | Style
------------------ | ------------------------------------------------
-**Default style** | `Widget.Material3.CompoundButton.MaterialSwitch`
-
-Default style theme attribute: `?attr/materialSwitchStyle`
+Element           | Style                                            | Theme attribute
+----------------- | ------------------------------------------------ | ---------------
+**Default style** | `Widget.Material3.CompoundButton.MaterialSwitch` | `?attr/materialSwitchStyle`
 
 For the full list, see
 [styles](https://github.com/material-components/material-components-android/tree/master/lib/java/com/google/android/material/materialswitch/res/values/styles.xml)
@@ -129,9 +104,36 @@ and
 
 ## Code implementation
 
+Before you can use Material switches, you need to add a dependency on the
+Material components for Android library. For more information, go to the
+[Getting started](https://github.com/material-components/material-components-android/tree/master/docs/getting-started.md)
+page.
+
+**Note:** The `MaterialSwitch` widget provides a complete implementation of
+Material Design's switch component. It extends from the support library's
+`SwitchCompat` widget, but not from the framework `Switch` widget. As such, it
+does not auto-inflate, unlike other selection controls, and must be explicitly
+specified in layouts.
+
+**Note:** For the old `SwitchMaterial` documentation, please refer to
+[Switch (deprecated)](#switch-deprecated) and
+[Theming switch (deprecated)](#theming-switch-deprecated).
+
+### Adding switch
+
+A `Switch` represents a button with two states, on and off. Switches are most
+often used on mobile devices to enable and disable options in an options menu. A
+switch consists of a track and thumb; the thumb moves along the track to
+indicate its current state.
+
+Use switches to:
+
+* Toggle a single item on or off
+* Immediately activate or deactivate something
+
 The following example shows a list of five switches.
 
-<img src="assets/switch/switch_example.png" alt="Example of 5 switches, the first one is toggled and the last one is disabled." height="350"/>
+<img src="assets/switch/switch-example.png" alt="Example of 5 switches, the first one is toggled and the last one is disabled." height="350"/>
 
 In the layout:
 
@@ -172,7 +174,7 @@ materialSwitch.setOnCheckedChangeListener { buttonView, isChecked
 }
 ```
 
-## Making switch accessible
+### Making switch accessible
 
 Switches support content labeling for accessibility and are readable by most
 screen readers, such as Talkback. Text rendered in switches is automatically
@@ -201,7 +203,7 @@ customize the new styles.
 
 The following example shows a list of switches with Material theming.
 
-<img src="assets/switch/switch_theming.png" alt="5 switches with brown text: first switch is on and has pink thumb and track" height="350"/>
+<img src="assets/switch/switch-theming.png" alt="5 switches with brown text: first switch is on and has pink thumb and track" height="350"/>
 
 ##### Implementing switch theming
 
@@ -250,7 +252,7 @@ Use the styles in the layout, which affects only this switch:
 
 The following example shows a list of five switches.
 
-<img src="assets/switch/switch_example_deprecated.png" alt="Example of 5 switches, the first one is toggled and the last one is disabled." height="350"/>
+<img src="assets/switch/switch-example-deprecated.png" alt="Example of 5 switches, the first one is toggled and the last one is disabled." height="350"/>
 
 In the layout:
 
@@ -293,7 +295,7 @@ switchmaterial.setOnCheckedChangeListener { buttonView, isChecked
 
 ### Anatomy
 
-<img src="assets/switch/switch_anatomy_deprecated.png" alt="Switch anatomy deprecated diagram" width="500"/>
+<img src="assets/switch/switch-anatomy-deprecated.png" alt="Switch anatomy deprecated diagram" width="500"/>
 
 1.  Thumb
 2.  Track
@@ -354,7 +356,7 @@ interaction may obstruct the element completely.
 For desktop, the radial reaction isn't needed.
 
 ![Switch states in an array. Columns are enabled, disabled, hover, focused,
-pressed. Rows are on or off](assets/switch/switch_states_deprecated.png)
+pressed. Rows are on or off](assets/switch/switch-states-deprecated.png)
 
 #### Styles
 
@@ -383,7 +385,7 @@ API and source code:
 
 The following example shows a list of switches with Material theming.
 
-<img src="assets/switch/switch_theming_deprecated.png" alt="5 switches with brown text: first switch is on and has pink thumb and track" height="350"/>
+<img src="assets/switch/switch-theming-deprecated.png" alt="5 switches with brown text: first switch is on and has pink thumb and track" height="350"/>
 
 ##### Implementing switch theming
 

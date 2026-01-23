@@ -537,6 +537,7 @@
   <style name="Widget.Material3.MaterialButtonGroup.Connected">
     <item name="android:spacing">@dimen/m3_comp_button_group_connected_small_between_space</item>
     <item name="innerCornerSize">8dp</item>
+    <item name="buttonSizeChange">@null</item>
     <item name="shapeAppearance">@style/ShapeAppearance.M3.Comp.ButtonGroup.Connected.Small.Container.Shape</item>
   </style>
 
@@ -571,7 +572,6 @@
     <item name="android:paddingTop">10dp</item>
     <item name="android:paddingBottom">10dp</item>
     <item name="innerCornerSize">@xml/m3_split_button_inner_corner_size_state_list</item>
-    <item name="buttonSizeChange">@null</item>
     <item name="shapeAppearance">@style/ShapeAppearance.M3.Sys.Shape.Corner.Full</item>
   </style>
 
@@ -644,6 +644,7 @@
     <item name="elevation">@dimen/m3_comp_button_filled_container_elevation</item>
     <item name="android:textColor">@color/m3_button_foreground_color_selector</item>
     <item name="iconTint">@color/m3_button_foreground_color_selector</item>
+    <item name="secondaryIconTint">@color/m3_button_foreground_color_selector</item>
     <item name="iconSize">18dp</item>
     <item name="iconPadding">@dimen/m3_comp_button_small_icon_label_space</item>
     <item name="backgroundTint">@color/m3_button_background_color_selector</item>
@@ -727,6 +728,15 @@
   <!-- M3 button style to show in the Snackbar component. -->
   <style name="Widget.Material3.Button.TextButton.Snackbar">
     <item name="materialThemeOverlay">@style/ThemeOverlay.Material3.Button.TextButton.Snackbar</item>
+  </style>
+
+  <style name="Widget.Material3.Button.IconButton.Close.Snackbar" parent="Widget.Material3.Button.IconButton">
+    <item name="android:minWidth">@dimen/mtrl_min_touch_target_size</item>
+    <item name="android:paddingStart">12dp</item>
+    <item name="android:paddingEnd">12dp</item>
+    <item name="android:contentDescription">@string/mtrl_button_snackbar_close_content_description</item>
+    <item name="icon">@drawable/mtrl_close_24px</item>
+    <item name="iconTint">?attr/colorOnSurfaceInverse</item>
   </style>
 
   <!-- M3 outlined button style. -->
@@ -947,6 +957,14 @@
   <!-- Button style to show in the Snackbar component. -->
   <style name="Widget.MaterialComponents.Button.TextButton.Snackbar">
     <item name="android:textColor">?attr/colorPrimary</item>
+  </style>
+
+  <style name="Widget.MaterialComponents.Button.TextButton.Icon.Close.Snackbar" parent="Widget.Material3.Button.TextButton.Icon">
+    <item name="android:alpha">@dimen/material_emphasis_high_type</item>
+    <item name="android:minWidth">@dimen/mtrl_min_touch_target_size</item>
+    <item name="android:contentDescription">@string/mtrl_button_snackbar_close_content_description</item>
+    <item name="icon">@drawable/mtrl_close_24px</item>
+    <item name="iconTint">?attr/colorSurface</item>
   </style>
 
   <style name="Widget.MaterialComponents.Button.OutlinedButton" parent="Widget.MaterialComponents.Button.TextButton">

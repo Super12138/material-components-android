@@ -41,6 +41,7 @@ import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver.OnTouchModeChangeListener;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
@@ -169,8 +170,24 @@ public class SearchView extends FrameLayout
   @ColorInt private final int backgroundColor;
   private boolean useWindowInsetsController;
   private boolean statusBarSpacerEnabledOverride;
+  private final boolean dividerVisible;
   @NonNull private TransitionState currentTransitionState = TransitionState.HIDDEN;
   private Map<View, Integer> childImportantForAccessibilityMap;
+  private final OnTouchModeChangeListener touchModeChangeListener =
+      new OnTouchModeChangeListener() {
+        @Override
+        public void onTouchModeChanged(boolean isInTouchMode) {
+          // If we enter non touch mode and the SearchView is showing in the currently focused
+          // window, request focus on the EditText to prevent focusing views behind SearchView.
+          if (!isInTouchMode
+              && hasWindowFocus()
+              && isShowing()
+              && editText != null
+              && !editText.isFocused()) {
+            editText.post(editText::requestFocus);
+          }
+        }
+      };
 
   public SearchView(@NonNull Context context) {
     this(context, null);
@@ -202,6 +219,7 @@ public class SearchView extends FrameLayout
     boolean hideNavigationIcon = a.getBoolean(R.styleable.SearchView_hideNavigationIcon, false);
     autoShowKeyboard = a.getBoolean(R.styleable.SearchView_autoShowKeyboard, true);
     backHandlingEnabled = a.getBoolean(R.styleable.SearchView_backHandlingEnabled, true);
+    dividerVisible = a.getBoolean(R.styleable.SearchView_dividerVisible, true);
 
     a.recycle();
 
@@ -233,8 +251,13 @@ public class SearchView extends FrameLayout
     setUpEditText(textAppearanceResId, text, hint);
     setUpBackButton(useDrawerArrowDrawable, hideNavigationIcon);
     setUpClearButton();
+    setUpDivider();
     setUpContentOnTouchListener();
     setUpInsetListeners();
+
+    // Necessary to enable keyboard navigation to the searchview contents due to toolbar being a
+    // keyboard navigation cluster from API 26+
+    setToolbarTouchscreenBlocksFocus(false);
   }
 
   @Override
@@ -267,6 +290,7 @@ public class SearchView extends FrameLayout
     TransitionState state = getCurrentTransitionState();
     updateModalForAccessibility(state);
     updateListeningForBackCallbacks(state);
+    getViewTreeObserver().addOnTouchModeChangeListener(touchModeChangeListener);
   }
 
   @Override
@@ -275,6 +299,7 @@ public class SearchView extends FrameLayout
 
     setModalForAccessibility(/* isSearchViewModal= */ false);
     backOrchestrator.stopListeningForBackCallbacks();
+    getViewTreeObserver().removeOnTouchModeChangeListener(touchModeChangeListener);
   }
 
   @Override
@@ -423,6 +448,10 @@ public class SearchView extends FrameLayout
           @Override
           public void afterTextChanged(Editable s) {}
         });
+  }
+
+  private void setUpDivider() {
+    divider.setVisibility(dividerVisible ? VISIBLE : GONE);
   }
 
   @SuppressLint("ClickableViewAccessibility") // Will be handled by accessibility delegate.
@@ -727,6 +756,12 @@ public class SearchView extends FrameLayout
     return toolbar;
   }
 
+  /** Returns the container view containing the non-scrim content of the {@link SearchView}. */
+  @NonNull
+  public View getSearchContainer() {
+    return rootView;
+  }
+
   /** Returns the main {@link EditText} which can be used for hint and search text. */
   @NonNull
   public EditText getEditText() {
@@ -937,6 +972,17 @@ public class SearchView extends FrameLayout
   void requestFocusAndShowKeyboardIfNeeded() {
     if (autoShowKeyboard) {
       requestFocusAndShowKeyboard();
+    } else if (!isInTouchMode()) {
+      // We still want to request focus if we are in non-touch mode so that focus doesn't go
+      // behind the searchview.
+      editText.postDelayed(
+          () -> {
+            if (editText.requestFocus()) {
+              // Workaround for talkback issue when clear button is clicked
+              editText.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED);
+            }
+          },
+          TALKBACK_FOCUS_CHANGE_DELAY_MS);
     }
   }
 
@@ -986,9 +1032,9 @@ public class SearchView extends FrameLayout
   }
 
   /**
-   * Sets the 'touchscreenBlocksFocus' attribute of the nested toolbar. The attribute defaults to
-   * 'true' for API level 26+. We need to set it to 'false' if keyboard navigation is needed for the
-   * search results.
+   * Sets the 'touchscreenBlocksFocus' attribute of the nested toolbar. This is set to 'false' by
+   * default, which allows keyboard navigation between the search view toolbar and the search
+   * results.
    */
   public void setToolbarTouchscreenBlocksFocus(boolean touchscreenBlocksFocus) {
     toolbar.setTouchscreenBlocksFocus(touchscreenBlocksFocus);

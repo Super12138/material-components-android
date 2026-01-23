@@ -18,7 +18,6 @@ package com.google.android.material.floatingactionbutton;
 
 import com.google.android.material.test.R;
 
-import static android.os.Build.VERSION_CODES.LOLLIPOP;
 import static com.google.android.material.floatingactionbutton.FloatingActionButton.SIZE_MINI;
 import static com.google.android.material.internal.ViewUtils.dpToPx;
 import static org.junit.Assert.assertEquals;
@@ -26,9 +25,11 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import android.view.View.MeasureSpec;
+import androidx.annotation.RequiresApi;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -37,7 +38,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = LOLLIPOP)
+@Config(sdk = Config.OLDEST_SDK)
 public class FabTest {
 
   private static final double DELTA = 0.01;
@@ -79,6 +80,18 @@ public class FabTest {
         fab.getMeasuredWidth() < minSize);
 
     assertTrue(fab.getMeasuredHeight() < minSize);
+  }
+
+  @RequiresApi(VERSION_CODES.O)
+  @Config(sdk = VERSION_CODES.O)
+  @Test
+  public void setContentDescription_setsTooltipText() {
+    FloatingActionButton fab = new FloatingActionButton(activity);
+    String description = "test description";
+
+    fab.setContentDescription(description);
+
+    assertEquals(description, fab.getTooltipText().toString());
   }
 
   private FloatingActionButton createFabForTest(boolean ensureMinTouchTarget) {
