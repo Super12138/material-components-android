@@ -19,6 +19,7 @@ package com.google.android.material.search;
 import com.google.android.material.R;
 
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
+import static com.google.android.material.search.SearchBar.NO_RES_ID;
 import static com.google.android.material.theme.overlay.MaterialThemeOverlay.wrap;
 
 import android.annotation.SuppressLint;
@@ -38,6 +39,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -146,6 +148,7 @@ public class SearchView extends FrameLayout
   final MaterialToolbar toolbar;
   final Toolbar dummyToolbar;
   final TextView searchPrefix;
+  final TextView dummyTextView;
   final LinearLayout textContainer;
   final EditText editText;
   final ImageButton clearButton;
@@ -171,6 +174,7 @@ public class SearchView extends FrameLayout
   private boolean useWindowInsetsController;
   private boolean statusBarSpacerEnabledOverride;
   private final boolean dividerVisible;
+  private final boolean containedAnimationEnabled;
   @NonNull private TransitionState currentTransitionState = TransitionState.HIDDEN;
   private Map<View, Integer> childImportantForAccessibilityMap;
   private final OnTouchModeChangeListener touchModeChangeListener =
@@ -207,8 +211,9 @@ public class SearchView extends FrameLayout
             context, attrs, R.styleable.SearchView, defStyleAttr, DEF_STYLE_RES);
 
     backgroundColor = a.getColor(R.styleable.SearchView_backgroundTint, 0);
-    int headerLayoutResId = a.getResourceId(R.styleable.SearchView_headerLayout, -1);
-    int textAppearanceResId = a.getResourceId(R.styleable.SearchView_android_textAppearance, -1);
+    int headerLayoutResId = a.getResourceId(R.styleable.SearchView_headerLayout, NO_RES_ID);
+    int textAppearanceResId =
+        a.getResourceId(R.styleable.SearchView_android_textAppearance, NO_RES_ID);
     String text = a.getString(R.styleable.SearchView_android_text);
     String hint = a.getString(R.styleable.SearchView_android_hint);
     String searchPrefixText = a.getString(R.styleable.SearchView_searchPrefixText);
@@ -220,6 +225,8 @@ public class SearchView extends FrameLayout
     autoShowKeyboard = a.getBoolean(R.styleable.SearchView_autoShowKeyboard, true);
     backHandlingEnabled = a.getBoolean(R.styleable.SearchView_backHandlingEnabled, true);
     dividerVisible = a.getBoolean(R.styleable.SearchView_dividerVisible, true);
+    containedAnimationEnabled =
+        a.getBoolean(R.styleable.SearchView_containedAnimationEnabled, false);
 
     a.recycle();
 
@@ -234,6 +241,7 @@ public class SearchView extends FrameLayout
     toolbarContainer = findViewById(R.id.open_search_view_toolbar_container);
     toolbar = findViewById(R.id.open_search_view_toolbar);
     dummyToolbar = findViewById(R.id.open_search_view_dummy_toolbar);
+    dummyTextView = findViewById(R.id.open_search_view_dummy_text_view);
     searchPrefix = findViewById(R.id.open_search_view_search_prefix);
     textContainer = findViewById(R.id.open_search_view_text_container);
     editText = findViewById(R.id.open_search_view_edit_text);
@@ -241,7 +249,8 @@ public class SearchView extends FrameLayout
     divider = findViewById(R.id.open_search_view_divider);
     contentContainer = findViewById(R.id.open_search_view_content_container);
 
-    searchViewAnimationHelper = new SearchViewAnimationHelper(this);
+    searchViewAnimationHelper =
+        new SearchViewAnimationHelper(context, this, containedAnimationEnabled);
     elevationOverlayProvider = new ElevationOverlayProvider(context);
 
     setUpRootView();
@@ -258,6 +267,11 @@ public class SearchView extends FrameLayout
     // Necessary to enable keyboard navigation to the searchview contents due to toolbar being a
     // keyboard navigation cluster from API 26+
     setToolbarTouchscreenBlocksFocus(false);
+
+    if (containedAnimationEnabled) {
+      setUpDummyToolbarForContainedAnimation();
+      setUpDummyTextForContainedAnimation(textAppearanceResId, text, hint);
+    }
   }
 
   @Override
@@ -313,7 +327,7 @@ public class SearchView extends FrameLayout
     if (isHiddenOrHiding() || searchBar == null) {
       return;
     }
-    if (searchBar != null) {
+    if (!containedAnimationEnabled) {
       searchBar.setPlaceholderText(editText.getText().toString());
     }
     searchViewAnimationHelper.startBackProgress(backEvent);
@@ -398,7 +412,7 @@ public class SearchView extends FrameLayout
   }
 
   private void setUpHeaderLayout(int headerLayoutResId) {
-    if (headerLayoutResId != -1) {
+    if (headerLayoutResId != NO_RES_ID) {
       View headerView =
           LayoutInflater.from(getContext()).inflate(headerLayoutResId, headerContainer, false);
       addHeaderView(headerView);
@@ -406,11 +420,18 @@ public class SearchView extends FrameLayout
   }
 
   private void setUpEditText(@StyleRes int textAppearanceResId, String text, String hint) {
-    if (textAppearanceResId != -1) {
+    if (textAppearanceResId != NO_RES_ID) {
       TextViewCompat.setTextAppearance(editText, textAppearanceResId);
     }
     editText.setText(text);
     editText.setHint(hint);
+    // Make sure IME is hidden when EditText loses focuses.
+    editText.setOnFocusChangeListener(
+        (v, hasFocus) -> {
+          if (!hasFocus) {
+            ViewUtils.hideKeyboard(v, useWindowInsetsController);
+          }
+        });
   }
 
   private void setUpBackButton(boolean useDrawerArrowDrawable, boolean hideNavigationIcon) {
@@ -459,7 +480,7 @@ public class SearchView extends FrameLayout
     contentContainer.setOnTouchListener(
         (v, event) -> {
           if (isAdjustNothingSoftInputMode()) {
-            clearFocusAndHideKeyboard();
+            editText.clearFocus();
           }
           return false;
         });
@@ -470,6 +491,27 @@ public class SearchView extends FrameLayout
       statusBarSpacer.getLayoutParams().height = height;
       statusBarSpacer.requestLayout();
     }
+  }
+
+  private void setUpDummyToolbarForContainedAnimation() {
+    // Change layout gravity to START to match the search view toolbar as they will be animated in
+    // parallel.
+    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) dummyToolbar.getLayoutParams();
+    lp.gravity = Gravity.START;
+    dummyToolbar.setLayoutParams(lp);
+
+    // Make the dummy toolbar invisible, rather than gone, so it is laid out and ready for
+    // animation.
+    dummyToolbar.setVisibility(View.INVISIBLE);
+  }
+
+  private void setUpDummyTextForContainedAnimation(
+      @StyleRes int textAppearanceResId, String text, String hint) {
+    if (textAppearanceResId != NO_RES_ID) {
+      TextViewCompat.setTextAppearance(dummyTextView, textAppearanceResId);
+    }
+    dummyTextView.setText(text);
+    dummyTextView.setHint(hint);
   }
 
   @Px
@@ -779,16 +821,19 @@ public class SearchView extends FrameLayout
   @SuppressLint("KotlinPropertyAccess") // Editable extends CharSequence.
   public void setText(@Nullable CharSequence text) {
     editText.setText(text);
+    dummyTextView.setText(text);
   }
 
   /** Sets the text of main {@link EditText}. */
   public void setText(@StringRes int textResId) {
     editText.setText(textResId);
+    dummyTextView.setText(textResId);
   }
 
   /** Clears the text of main {@link EditText}. */
   public void clearText() {
     editText.setText("");
+    dummyTextView.setText("");
   }
 
   /** Returns the hint of main {@link EditText}. */
@@ -800,11 +845,13 @@ public class SearchView extends FrameLayout
   /** Sets the hint of main {@link EditText}. */
   public void setHint(@Nullable CharSequence hint) {
     editText.setHint(hint);
+    dummyTextView.setHint(hint);
   }
 
   /** Sets the hint of main {@link EditText}. */
   public void setHint(@StringRes int hintResId) {
     editText.setHint(hintResId);
+    dummyTextView.setHint(hintResId);
   }
 
   /** Returns the current value of this {@link SearchView}'s soft input mode. */
@@ -932,7 +979,9 @@ public class SearchView extends FrameLayout
       return;
     }
     if (searchBar != null && searchBar.isAttachedToWindow()) {
-      searchBar.setPlaceholderText(editText.getText().toString());
+      if (!containedAnimationEnabled) {
+        searchBar.setPlaceholderText(editText.getText().toString());
+      }
       searchBar.post(searchViewAnimationHelper::hide);
     } else {
       searchViewAnimationHelper.hide();

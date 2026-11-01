@@ -39,6 +39,7 @@
     <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Material3Expressive.CollapsingToolbar.Large</item>
 
     <item name="materialSearchBarStyle">@style/Widget.Material3Expressive.SearchBar</item>
+    <item name="materialSearchViewStyle">@style/Widget.Material3Expressive.SearchView</item>
 
     <item name="listItemRevealLayoutStyle">@style/Widget.Material3Expressive.ListItemRevealLayout</item>
 
@@ -85,6 +86,14 @@
 
     <!-- Action Bar. -->
     <item name="actionBarSize">@dimen/m3_comp_app_bar_small_container_height</item>
+
+    <!-- Motion attributes.-->
+    <item name="motionSpringFastSpatial">@style/Motion.Material3.Spring.Expressive.Fast.Spatial</item>
+    <item name="motionSpringFastEffects">@style/Motion.Material3.Spring.Expressive.Fast.Effects</item>
+    <item name="motionSpringDefaultSpatial">@style/Motion.Material3.Spring.Expressive.Default.Spatial</item>
+    <item name="motionSpringDefaultEffects">@style/Motion.Material3.Spring.Expressive.Default.Effects</item>
+    <item name="motionSpringSlowSpatial">@style/Motion.Material3.Spring.Expressive.Slow.Spatial</item>
+    <item name="motionSpringSlowEffects">@style/Motion.Material3.Spring.Expressive.Slow.Effects</item>
   </style>
 
   <style name="Base.Theme.Material3Expressive.Dark.Dialog" parent="Theme.Material3.Dark.Dialog">
@@ -100,6 +109,7 @@
     <item name="collapsingToolbarLayoutLargeStyle">@style/Widget.Material3Expressive.CollapsingToolbar.Large</item>
 
     <item name="materialSearchBarStyle">@style/Widget.Material3Expressive.SearchBar</item>
+    <item name="materialSearchViewStyle">@style/Widget.Material3Expressive.SearchView</item>
 
     <item name="listItemRevealLayoutStyle">@style/Widget.Material3Expressive.ListItemRevealLayout</item>
 
@@ -146,6 +156,14 @@
 
     <!-- Action Bar. -->
     <item name="actionBarSize">@dimen/m3_comp_app_bar_small_container_height</item>
+
+    <!-- Motion attributes.-->
+    <item name="motionSpringFastSpatial">@style/Motion.Material3.Spring.Expressive.Fast.Spatial</item>
+    <item name="motionSpringFastEffects">@style/Motion.Material3.Spring.Expressive.Fast.Effects</item>
+    <item name="motionSpringDefaultSpatial">@style/Motion.Material3.Spring.Expressive.Default.Spatial</item>
+    <item name="motionSpringDefaultEffects">@style/Motion.Material3.Spring.Expressive.Default.Effects</item>
+    <item name="motionSpringSlowSpatial">@style/Motion.Material3.Spring.Expressive.Slow.Spatial</item>
+    <item name="motionSpringSlowEffects">@style/Motion.Material3.Spring.Expressive.Slow.Effects</item>
   </style>
 
   <style name="Base.Theme.Material3Expressive.Light.Dialog.FixedSize">
@@ -333,6 +351,7 @@
     <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu</item>
     <item name="textInputFilledExposedDropdownMenuStyle">@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu</item>
     <item name="toolbarStyle">@style/Widget.Material3.Toolbar</item>
+    <item name="toolbarNavigationButtonStyle">@style/Widget.Material3.Toolbar.Button.Navigation</item>
     <item name="toolbarSurfaceStyle">@style/Widget.Material3.Toolbar.Surface</item>
 
     <!-- Top App Bars. -->
@@ -422,9 +441,12 @@
     <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Material3.Corner.ExtraExtraLarge</item>
     <item name="listItemShapeAppearanceSingle">@style/ShapeAppearance.Material3.ListItem.Single</item>
     <item name="listItemShapeAppearanceFirst">@style/ShapeAppearance.Material3.ListItem.First</item>
-    <item name="listItemShapeAppearanceMiddle">@style/ShapeAppearance.Material3.ListItem.Middle</item>
+    <item name="listItemShapeAppearanceMiddle">@macro/m3_comp_list_list_item_container_expressive_shape</item>
     <item name="listItemShapeAppearanceLast">@style/ShapeAppearance.Material3.ListItem.Last</item>
-    <item name="listItemShapeAppearanceChecked">@style/ShapeAppearance.Material3.ListItem.Checked</item>
+    <item name="listItemShapeAppearanceChecked">@macro/m3_comp_list_list_item_selected_container_expressive_shape</item>
+    <item name="listItemShapeAppearancePressed">@macro/m3_comp_list_list_item_pressed_container_expressive_shape</item>
+    <item name="listItemShapeAppearanceFocused">@macro/m3_comp_list_list_item_focused_container_expressive_shape</item>
+    <item name="listItemShapeAppearanceHovered">@macro/m3_comp_list_list_item_pressed_container_expressive_shape</item>
 
     <!-- Deprecated shape styles. -->
     <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Material3.SmallComponent</item>
@@ -656,6 +678,7 @@
     <item name="textInputOutlinedExposedDropdownMenuStyle">@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu</item>
     <item name="textInputFilledExposedDropdownMenuStyle">@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu</item>
     <item name="toolbarStyle">@style/Widget.Material3.Toolbar</item>
+    <item name="toolbarNavigationButtonStyle">@style/Widget.Material3.Toolbar.Button.Navigation</item>
     <item name="toolbarSurfaceStyle">@style/Widget.Material3.Toolbar.Surface</item>
 
     <!-- Top App Bars. -->
@@ -745,9 +768,12 @@
     <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Material3.Corner.ExtraExtraLarge</item>
     <item name="listItemShapeAppearanceSingle">@style/ShapeAppearance.Material3.ListItem.Single</item>
     <item name="listItemShapeAppearanceFirst">@style/ShapeAppearance.Material3.ListItem.First</item>
-    <item name="listItemShapeAppearanceMiddle">@style/ShapeAppearance.Material3.ListItem.Middle</item>
+    <item name="listItemShapeAppearanceMiddle">@macro/m3_comp_list_list_item_container_expressive_shape</item>
     <item name="listItemShapeAppearanceLast">@style/ShapeAppearance.Material3.ListItem.Last</item>
-    <item name="listItemShapeAppearanceChecked">@style/ShapeAppearance.Material3.ListItem.Checked</item>
+    <item name="listItemShapeAppearanceChecked">@macro/m3_comp_list_list_item_selected_container_expressive_shape</item>
+    <item name="listItemShapeAppearancePressed">@macro/m3_comp_list_list_item_pressed_container_expressive_shape</item>
+    <item name="listItemShapeAppearanceFocused">@macro/m3_comp_list_list_item_focused_container_expressive_shape</item>
+    <item name="listItemShapeAppearanceHovered">@macro/m3_comp_list_list_item_pressed_container_expressive_shape</item>
 
     <!-- Deprecated shape styles. -->
     <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Material3.SmallComponent</item>

@@ -188,6 +188,13 @@ Eg. for the first item in a section of size 10, make sure you call
 
 ![Example of multi-section list](assets/lists/lists-expressive-multi-section.png)
 
+`ListItemLayout` also supports updating its shape based on a
+`ListItemLayout.Position` value. You can directly change the shape of the
+`ListItemLayout` by calling
+`ListItemLayout.updateAppearance(ListItemLayout.Position)`, where
+`ListItemLayout.Position` can be `POSITION_FIRST`, `POSITION_MIDDLE`,
+`POSITION_LAST`, or `POSITION_SINGLE`.
+
 `ListItemLayout` also supports a swipe-to-reveal functionality via
 `SwipeableListItem` and `RevealableListItem` interfaces. The `SwipeableListItem`
 view must be a direct child of `ListItemLayout`, and have a `RevealableListItem`
@@ -336,12 +343,12 @@ primary action will only be visible until the swipe state is reset or
 
 #### ListItemCardView attributes
 
-Element                                      | Attribute                         | Related methods                                                        | Default value
--------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------- | -------------
-**Color**                                    | `app:cardBackgroundColor`         | `setCardBackgroundColor`<br/>`getCardBackgroundColor`                  | `@color/transparent` (standard style)</br>`?attr/colorSurfaceBright` (segmented style) </br> `?attr/colorSecondaryContainer` (selected)
-**Shape**                                    | `app:shapeAppearance`             | `setShapeAppearanceModel`<br/>`getShapeAppearanceModel`                | `?attr/listItemShapeAppearanceSingle` </br> `?attr/listItemShapeAppearanceFirst` </br> `?attr/listItemShapeAppearanceMiddle` </br> `?attr/listItemShapeAppearanceLast`
-**Ripple color**                             | `app:rippleColor`                 | `setRippleColor`<br/>`setRippleColorResource`<br/>`getRippleColor`     | `?attr/colorOnSurface` at 10% opacity (8% when hovered)
-**Swipe enabled**                            | `app:swipeEnabled`                | `setSwipeEnabled`<br/>`isSwipeEnabled`                                 | `true`
+Element           | Attribute                 | Related methods                                                    | Default value
+----------------- | ------------------------- | ------------------------------------------------------------------ | -------------
+**Color**         | `app:cardBackgroundColor` | `setCardBackgroundColor`<br/>`getCardBackgroundColor`              | `@color/transparent` (standard style)</br>`?attr/colorSurfaceBright` (segmented style) </br> `?attr/colorSecondaryContainer` (selected)
+**Shape**         | `app:shapeAppearance`     | `setShapeAppearanceModel`<br/>`getShapeAppearanceModel`            | `?attr/listItemShapeAppearanceSingle` </br> `?attr/listItemShapeAppearanceFirst` </br> `?attr/listItemShapeAppearanceMiddle` </br> `?attr/listItemShapeAppearanceLast` </br> `?attr/listItemShapeAppearanceChecked` </br> `?attr/listItemShapeAppearancePressed` </br> `?attr/listItemShapeAppearanceHovered`
+**Ripple color**  | `app:rippleColor`         | `setRippleColor`<br/>`setRippleColorResource`<br/>`getRippleColor` | `?attr/colorOnSurface` at 10% opacity (8% when hovered)
+**Swipe enabled** | `app:swipeEnabled`        | `setSwipeEnabled`<br/>`isSwipeEnabled`                             | `true`
 
 #### ListItemRevealLayout attributes
 
