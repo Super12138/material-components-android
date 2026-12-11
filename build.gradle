@@ -17,8 +17,9 @@ allprojects {
 }
 
 ext {
-  compileSdkVersion = 35
-  minSdkVersion = 23
+  compileSdkVersion = 36
+  compileSdkMinorVersion = 1
+  minSdkVersion = 24
   targetSdkVersion = 33
 
   // Enforce the use of prebuilt dependencies in all sub-projects. This is
@@ -119,7 +120,8 @@ subprojects {
 
     if (isAndroidLibrary || isAndroidApp || isAndroidTest) {
       project.android {
-        compileSdkVersion rootProject.ext.compileSdkVersion
+        compileSdk = rootProject.ext.compileSdkVersion
+        compileSdkMinor = rootProject.ext.compileSdkMinorVersion
 
         defaultConfig.minSdkVersion rootProject.ext.minSdkVersion
         defaultConfig.targetSdkVersion rootProject.ext.targetSdkVersion

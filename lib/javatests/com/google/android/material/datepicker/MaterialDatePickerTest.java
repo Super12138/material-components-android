@@ -16,22 +16,43 @@
 
 package com.google.android.material.datepicker;
 
+import com.google.android.material.test.R;
+
 import static com.google.android.material.datepicker.MaterialDatePicker.INPUT_MODE_CALENDAR;
 import static com.google.common.truth.Truth.assertThat;
 import static java.util.Calendar.APRIL;
 import static java.util.Calendar.FEBRUARY;
 import static java.util.Calendar.MARCH;
 import static java.util.Calendar.MONDAY;
+import static java.util.Calendar.NOVEMBER;
+import static java.util.Calendar.OCTOBER;
 import static java.util.Calendar.SUNDAY;
 import static org.junit.Assert.assertEquals;
+import static org.robolectric.Shadows.shadowOf;
 
+import android.content.res.Resources;
+import android.os.Build.VERSION_CODES;
+import androidx.appcompat.app.AppCompatActivity;
+import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
+import androidx.annotation.StringRes;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
+import androidx.test.core.app.ApplicationProvider;
 import java.time.Duration;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAccessibilityManager;
+import org.robolectric.shadows.ShadowLooper;
 
 /** Test for {@link com.google.android.material.datepicker.MaterialDatePicker}. */
 @RunWith(RobolectricTestRunner.class)
@@ -184,5 +205,177 @@ public class MaterialDatePickerTest {
     MaterialDatePicker<Long> materialDatePicker = MaterialDatePicker.Builder.datePicker().build();
 
     assertEquals(INPUT_MODE_CALENDAR, materialDatePicker.getInputMode());
+  }
+
+  @Config(sdk = VERSION_CODES.P)
+  @Test
+  public void monthNavigationButtons_hideTooltipFromAccessibility() {
+    CalendarConstraints calendarConstraints =
+        new CalendarConstraints.Builder()
+            .setStart(FEB_2016)
+            .setEnd(APRIL_2016)
+            .setOpenAt(MARCH_2016)
+            .build();
+    MaterialCalendar<Long> materialCalendar = startMaterialCalendar(calendarConstraints);
+
+    View prevButton = materialCalendar.requireView().findViewById(R.id.month_navigation_previous);
+    View nextButton = materialCalendar.requireView().findViewById(R.id.month_navigation_next);
+
+    assertMonthNavigationButtonAccessibility(
+        prevButton,
+        R.string.mtrl_picker_a11y_prev_month,
+        R.string.mtrl_picker_prev_month_tooltip,
+        /* expectEnabled= */ true);
+    assertMonthNavigationButtonAccessibility(
+        nextButton,
+        R.string.mtrl_picker_a11y_next_month,
+        R.string.mtrl_picker_next_month_tooltip,
+        /* expectEnabled= */ true);
+  }
+
+  @Config(sdk = VERSION_CODES.P)
+  @Test
+  public void monthNavigationButtons_disabledAtBounds_hideTooltipFromAccessibility() {
+    CalendarConstraints calendarConstraints =
+        new CalendarConstraints.Builder()
+            .setStart(FEB_2016)
+            .setEnd(FEB_2016)
+            .setOpenAt(FEB_2016)
+            .build();
+    MaterialCalendar<Long> materialCalendar = startMaterialCalendar(calendarConstraints);
+
+    View prevButton = materialCalendar.requireView().findViewById(R.id.month_navigation_previous);
+    View nextButton = materialCalendar.requireView().findViewById(R.id.month_navigation_next);
+
+    assertMonthNavigationButtonAccessibility(
+        prevButton,
+        R.string.mtrl_picker_a11y_prev_month,
+        R.string.mtrl_picker_prev_month_tooltip,
+        /* expectEnabled= */ false);
+    assertMonthNavigationButtonAccessibility(
+        nextButton,
+        R.string.mtrl_picker_a11y_next_month,
+        R.string.mtrl_picker_next_month_tooltip,
+        /* expectEnabled= */ false);
+  }
+
+  @Config(sdk = VERSION_CODES.P)
+  @Test
+  public void headerToggle_accessibilityInfoFollowsInputMode() {
+    ActivityController<AppCompatActivity> controller =
+        Robolectric.buildActivity(AppCompatActivity.class);
+    controller.get().setTheme(R.style.Theme_MaterialComponents_Light);
+    AppCompatActivity activity = controller.setup().get();
+    MaterialDatePicker<Long> datePicker =
+        MaterialDatePicker.Builder.datePicker().setInputMode(INPUT_MODE_CALENDAR).build();
+    datePicker.showNow(activity.getSupportFragmentManager(), "");
+    ShadowLooper.idleMainLooper();
+    View toggle = datePicker.requireView().findViewById(R.id.mtrl_picker_header_toggle);
+
+    assertHeaderToggleAccessibility(
+        toggle,
+        R.string.mtrl_picker_toggle_to_text_input_mode,
+        R.string.mtrl_picker_toggle_to_text_input_mode_tooltip);
+
+    toggle.performClick();
+    ShadowLooper.idleMainLooper();
+
+    assertHeaderToggleAccessibility(
+        toggle,
+        R.string.mtrl_picker_toggle_to_calendar_input_mode,
+        R.string.mtrl_picker_toggle_to_calendar_input_mode_tooltip);
+  }
+
+  @Config(sdk = VERSION_CODES.UPSIDE_DOWN_CAKE)
+  @Test
+  public void monthNavigation_outOfTouchMode_doesNotAnnounceFirstDay() {
+    // November 2026 starts on a Sunday, so its first grid cell is day 1.
+    CalendarConstraints calendarConstraints =
+        new CalendarConstraints.Builder()
+            .setStart(Month.create(2026, OCTOBER).timeInMillis)
+            .setEnd(Month.create(2026, NOVEMBER).timeInMillis)
+            .setOpenAt(Month.create(2026, OCTOBER).timeInMillis)
+            .setFirstDayOfWeek(SUNDAY)
+            .build();
+    MaterialCalendar<Long> materialCalendar = startMaterialCalendar(calendarConstraints);
+    ShadowAccessibilityManager accessibilityManager =
+        shadowOf(materialCalendar.requireContext().getSystemService(AccessibilityManager.class));
+    accessibilityManager.setEnabled(true);
+    View nextButton = materialCalendar.requireView().findViewById(R.id.month_navigation_next);
+
+    // Keyboard focus leaves touch mode, like Tab or TalkBack's Action key.
+    nextButton.performAccessibilityAction(AccessibilityNodeInfo.ACTION_FOCUS, null);
+    nextButton.performClick();
+    ShadowLooper.idleMainLooper();
+
+    assertThat(materialCalendar.getCurrentMonth()).isEqualTo(Month.create(2026, NOVEMBER));
+    for (AccessibilityEvent event : accessibilityManager.getSentAccessibilityEvents()) {
+      assertThat(event.getEventType()).isNotEqualTo(AccessibilityEvent.TYPE_VIEW_SELECTED);
+    }
+  }
+
+  private static MaterialCalendar<Long> startMaterialCalendar(
+      CalendarConstraints calendarConstraints) {
+    ApplicationProvider.getApplicationContext().setTheme(R.style.Theme_MaterialComponents_Light);
+    AppCompatActivity activity = Robolectric.buildActivity(AppCompatActivity.class).setup().get();
+    MaterialCalendar<Long> materialCalendar =
+        MaterialCalendar.newInstance(
+            new SingleDateSelector(), R.style.Theme_MaterialComponents_Light, calendarConstraints);
+    activity
+        .getSupportFragmentManager()
+        .beginTransaction()
+        .add(android.R.id.content, materialCalendar)
+        .commitNow();
+    ShadowLooper.idleMainLooper();
+    return materialCalendar;
+  }
+
+  private static void assertMonthNavigationButtonAccessibility(
+      View button,
+      @StringRes int descriptionRes,
+      @StringRes int tooltipRes,
+      boolean expectEnabled) {
+    Resources res = button.getResources();
+    String description = res.getString(descriptionRes);
+    String tooltip = res.getString(tooltipRes);
+    AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.obtain();
+    button.onInitializeAccessibilityNodeInfo(info.unwrap());
+
+    assertThat(button.getContentDescription().toString()).isEqualTo(description);
+    assertThat(info.isEnabled()).isEqualTo(expectEnabled);
+    AccessibilityActionCompat clickAction = null;
+    for (AccessibilityActionCompat action : info.getActionList()) {
+      if (action.getId() == AccessibilityNodeInfoCompat.ACTION_CLICK) {
+        clickAction = action;
+        break;
+      }
+    }
+    if (expectEnabled) {
+      assertThat(clickAction).isNotNull();
+      assertThat(clickAction.getLabel()).isNull();
+    } else {
+      assertThat(clickAction).isNull();
+    }
+    assertThat(info.getTooltipText()).isNull();
+    assertThat(button.getTooltipText().toString()).isEqualTo(tooltip);
+  }
+
+  private static void assertHeaderToggleAccessibility(
+      View toggle, @StringRes int descriptionRes, @StringRes int tooltipRes) {
+    Resources res = toggle.getResources();
+    String description = res.getString(descriptionRes);
+    AccessibilityNodeInfoCompat info = AccessibilityNodeInfoCompat.obtain();
+    toggle.onInitializeAccessibilityNodeInfo(info.unwrap());
+
+    assertThat(toggle.getContentDescription().toString()).isEqualTo(description);
+    assertThat(info.isClickable()).isTrue();
+    for (AccessibilityActionCompat action : info.getActionList()) {
+      if (action.getId() == AccessibilityNodeInfoCompat.ACTION_CLICK) {
+        assertThat(action.getLabel()).isNull();
+      }
+    }
+    assertThat(info.getTooltipText()).isNull();
+    assertThat(info.isCheckable()).isFalse();
+    assertThat(toggle.getTooltipText().toString()).isEqualTo(res.getString(tooltipRes));
   }
 }
